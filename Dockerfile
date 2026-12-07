@@ -1,12 +1,12 @@
-FROM mcr.microsoft.com/dotnet/sdk:6.0
+FROM mcr.microsoft.com/dotnet/nightly/sdk:10.0
 
-RUN useradd -m -s /bin/bash ilspy
-USER ilspy
+ENV PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/root/.dotnet/tools
 
-WORKDIR /home/ilspy
+RUN set -xe \
+	&& apt-get update -qq \
+	&& DEBIAN_FRONTEND=noninteractive apt-get upgrade -y -qq \
+	&& dotnet tool install --global ilspycmd --version 11.2.0.10050
 
-RUN dotnet tool install -g ilspycmd
-
-RUN echo 'export PATH="$PATH:/home/ilspy/.dotnet/tools/"' >> /home/ilspy/.bashrc
-
-ENTRYPOINT [ "/bin/bash" ]
+VOLUME /ilspy
+WORKDIR /ilspy
+ENTRYPOINT ["ilspycmd"]
